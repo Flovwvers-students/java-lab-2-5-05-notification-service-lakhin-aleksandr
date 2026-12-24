@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Set;
 
 public final class NotificationTests {
+    private static final int NO_CALLS = 0;
+    private static final int SINGLE_CALL = 1;
     private static final String SKIPPED_EMAIL = "Борис | email | пропущено";
     private static final String ADDRESS = "test@example.com";
     private static final String PHONE = "+70000000000";
@@ -91,7 +93,7 @@ public final class NotificationTests {
                 "Иван | push | пропущено",
                 "Иван | email | test@example.com | Проверка — Сообщение") + LINE_END;
         checkOutput(expected, () -> service.broadcast(List.of(first, second), notification, channels));
-        check(notification.getCalls() == 1, "Текст должен формироваться один раз");
+        check(notification.getCalls() == SINGLE_CALL, "Текст должен формироваться один раз");
     }
 
     private static void checkDisabledChannel() {
@@ -103,12 +105,12 @@ public final class NotificationTests {
         NotificationService service = new NotificationService();
         String expected = SKIPPED_EMAIL + LINE_END;
         checkOutput(expected, () -> service.broadcast(List.of(boris), message, List.of(channel)));
-        check(channel.getCalls() == 0, "Вызван отключённый канал");
+        check(channel.getCalls() == NO_CALLS, "Вызван отключённый канал");
 
         User enabled = new Subscriber(boris.getId(), boris.getName(), boris.getEmail(),
                 boris.getPhoneNumber(), boris.getPushToken(), Set.of(channel.id()));
         service.broadcast(List.of(enabled), message, List.of(channel));
-        check(channel.getCalls() == 1, "Разрешённый канал должен получить один вызов");
+        check(channel.getCalls() == SINGLE_CALL, "Разрешённый канал должен получить один вызов");
     }
 
     private static void checkPermissions() {
